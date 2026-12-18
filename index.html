@@ -7,270 +7,297 @@
   <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #070b14);
-      --sec-bg: var(--tg-theme-secondary-bg-color, #11192b);
-      --text: var(--tg-theme-text-color, #f8fafc);
-      --hint: var(--tg-theme-hint-color, #94a3b8);
-      --btn: var(--tg-theme-button-color, #0ea5e9);
-      --btn-text: var(--tg-theme-button-text-color, #ffffff);
-      --accent: var(--tg-theme-accent-text-color, #38bdf8);
+      --bg: #0b1020;
+      --surface: #131c33;
+      --surface-2: #192544;
+      --text: #f3f6fc;
+      --muted: #9fb0d0;
+      --primary: #38bdf8;
+      --primary-ink: #061322;
+      --border: rgba(148, 163, 184, 0.18);
+      --ok: #22c55e;
       --safe-top: var(--tg-safe-area-inset-top, 0px);
       --safe-bottom: var(--tg-safe-area-inset-bottom, 0px);
-      --border: rgba(255, 255, 255, 0.1);
     }
 
-    * { box-sizing: border-box; font-family: Vazirmatn, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
+      min-height: 100dvh;
+      font-family: Vazirmatn, "Vazir", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #090e1c 0%, var(--bg) 55%, #070b14 100%);
       color: var(--text);
-      min-height: 100vh;
-      padding: calc(16px + var(--safe-top)) 16px calc(92px + var(--safe-bottom));
-      background:
-        radial-gradient(circle at 85% 5%, rgba(14, 165, 233, 0.28), transparent 45%),
-        radial-gradient(circle at 12% 35%, rgba(16, 185, 129, 0.16), transparent 45%),
-        var(--bg);
+      padding: calc(14px + var(--safe-top)) 14px calc(88px + var(--safe-bottom));
     }
 
-    .view { display: none; animation: fadeIn 0.2s ease; }
-    .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-    .glass {
-      border-radius: 24px;
-      padding: 18px;
-      margin-bottom: 14px;
+    .panel {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: linear-gradient(155deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
-      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 16px;
     }
 
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem;
-      background: rgba(56, 189, 248, 0.15); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+    .hero {
+      background: linear-gradient(135deg, #162447 0%, #101930 100%);
+      display: grid;
+      gap: 12px;
     }
 
-    .clock { font-size: 2.3rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .sub { color: var(--hint); font-size: 0.88rem; margin-top: 6px; }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.8rem; color: var(--hint); margin-bottom: 6px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-weight: 600;
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clock {
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .countdown {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .countdown strong { color: var(--text); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.8rem; color: var(--muted); }
 
     select, input[type="date"] {
-      width: 100%; padding: 11px 12px; border-radius: 14px;
-      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25);
-      color: var(--text); font-size: 0.94rem; outline: none;
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 0.95rem;
+      outline: none;
     }
 
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .slot {
-      padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid transparent; display: flex; flex-direction: column; gap: 6px;
+    .quick-dates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
-    .slot.next {
-      border-color: rgba(56, 189, 248, 0.65);
-      background: linear-gradient(160deg, rgba(14, 165, 233, 0.25), rgba(255, 255, 255, 0.03));
-    }
-    .slot span { font-size: 0.84rem; color: var(--hint); }
-    .slot strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 
-    .row-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn {
-      flex: 1; padding: 12px; border-radius: 14px;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
-      color: var(--text); font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    button {
+      font-family: inherit;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .btn.primary { background: var(--btn); color: var(--btn-text); border: 0; }
-    .toggle-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); margin-top: 12px;
+
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border: none;
     }
-    .status { text-align: center; font-size: 0.84rem; color: var(--hint); margin-top: 10px; min-height: 22px; }
+
+    .times {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .time-card {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .time-card.next {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .time-card span { font-size: 0.86rem; color: var(--muted); }
+    .time-card strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+    .view { display: none; }
+    .view.active { display: flex; flex-direction: column; gap: 12px; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+    }
+
+    .note { font-size: 0.84rem; color: var(--muted); line-height: 1.6; margin: 0; }
+    .status { font-size: 0.84rem; color: var(--ok); min-height: 20px; text-align: center; }
+
+    @media (max-width: 380px) {
+      .controls, .times { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <section id="view-home" class="view active">
-    <div class="glass">
-      <div class="top-bar">
-        <span class="pill" id="cityBadge">تهران</span>
-        <span class="pill" id="selectedDateBadge">امروز</span>
-      </div>
-      <div class="clock" id="clock">--:--:--</div>
-      <div class="sub" id="countdown">در حال محاسبه اذان بعدی...</div>
-    </div>
-
-    <div class="glass">
-      <div class="controls">
-        <div class="field">
-          <label for="provinceSelect">استان</label>
-          <select id="provinceSelect"></select>
+  <main class="app">
+    <section id="view-home" class="view active">
+      <div class="panel hero">
+        <div class="hero-head">
+          <span class="badge" id="cityBadge">تهران</span>
+          <span class="badge" id="dateBadge">امروز</span>
         </div>
-        <div class="field">
-          <label for="citySelect">شهر</label>
-          <select id="citySelect"></select>
+        <div class="clock-row">
+          <div class="clock" id="clock">--:--:--</div>
+          <div class="countdown" id="countdown">در حال محاسبه...</div>
         </div>
       </div>
 
-      <div class="field">
-        <label for="dateInput">تاریخ نمایش اوقات شرعی</label>
-        <input type="date" id="dateInput" />
-      </div>
-
-      <div class="row-actions">
-        <button class="btn" id="btnToday" type="button">امروز</button>
-        <button class="btn" id="btnTomorrow" type="button">فردا</button>
-        <button class="btn" id="btnSettings" type="button">یادآور ۲۱:۰۰</button>
-      </div>
-    </div>
-
-    <div class="glass">
-      <div class="top-bar">
-        <strong id="timesTitle">اوقات شرعی</strong>
-        <span class="sub" id="userLabel" style="margin:0">کاربر ایتا</span>
-      </div>
-      <div class="grid" id="timesGrid"></div>
-    </div>
-  </section>
-
-  <section id="view-settings" class="view">
-    <div class="glass">
-      <h2 style="margin:0 0 8px;font-size:1.15rem">تنظیمات یادآور روزانه</h2>
-      <p class="sub" style="margin:0">
-        داخل برنامک می‌توانید اوقات هر تاریخ دلخواه را ببینید؛ پیام ایتا فقط یادآور روزانه ساعت ۲۱:۰۰ است.
-      </p>
-
-      <label class="toggle-row" for="reminderToggle">
-        <div>
-          <div style="font-weight:700">ارسال یادآور ساعت ۲۱:۰۰</div>
-          <div class="sub" style="margin:2px 0 0">برای شهر انتخاب‌شده شما</div>
+      <div class="panel">
+        <div class="controls">
+          <div class="field">
+            <label for="provinceSelect">استان</label>
+            <select id="provinceSelect"></select>
+          </div>
+          <div class="field">
+            <label for="citySelect">شهر</label>
+            <select id="citySelect"></select>
+          </div>
+          <div class="field full">
+            <label for="dateInput">تاریخ دلخواه</label>
+            <input type="date" id="dateInput" />
+          </div>
         </div>
-        <input type="checkbox" id="reminderToggle" checked style="width:22px;height:22px" />
-      </label>
-
-      <div class="row-actions">
-        <button class="btn primary" id="saveBtn" type="button">ذخیره تنظیمات</button>
-        <button class="btn" id="fullscreenBtn" type="button">تمام‌صفحه</button>
+        <div class="quick-dates">
+          <button type="button" id="btnToday">امروز</button>
+          <button type="button" id="btnTomorrow">فردا</button>
+          <button type="button" id="btnSettings">یادآور ۲۱:۰۰</button>
+        </div>
       </div>
-      <div class="status" id="statusMsg"></div>
-    </div>
-  </section>
+
+      <div class="panel">
+        <div class="times" id="timesGrid"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <h2 style="margin:0 0 8px;font-size:1.05rem;">یادآور و وضعیت</h2>
+        <p class="note">
+          نمایش اوقات شرعی هر تاریخ در همین صفحه انجام می‌شود. با ذخیره، شهر شما برای یادآور ۲۱:۰۰ ثبت می‌شود.
+        </p>
+        <label class="switch-row" for="reminderToggle" style="margin-top:12px;">
+          <span>فعال بودن یادآور ۲۱:۰۰</span>
+          <input type="checkbox" id="reminderToggle" checked style="width:20px;height:20px;" />
+        </label>
+        <div class="quick-dates" style="grid-template-columns:1fr 1fr;margin-top:12px;">
+          <button type="button" class="primary" id="saveBtn">ذخیره تنظیمات</button>
+          <button type="button" id="fullscreenBtn">تمام‌صفحه</button>
+        </div>
+        <div class="status" id="statusMsg"></div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // آدرس Cloudflare Worker خود را اینجا قرار بده
-    const WORKER_URL = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+    const WORKER_URL = "https://eitaa-prayer-users.mahdibarati-s313.workers.dev";
+    const STORAGE_KEY = "eitaa_prayer_prefs_v1";
 
-    // ساختار استان ← شهرها (بقیه شهرهای هر استان را می‌توانی به همین شکل اضافه کنی)
     const PROVINCES = [
-      {
-        id: "tehran", name: "تهران",
-        cities: [
-          { id: "tehran", name: "تهران", lat: 35.6892, lng: 51.3890 },
-          { id: "karaj", name: "کرج (البرز)", lat: 35.8400, lng: 50.9391 },
-          { id: "shahriar", name: "شهریار", lat: 35.6598, lng: 51.0593 },
-          { id: "varamin", name: "ورامین", lat: 35.3252, lng: 51.6472 },
-          { id: "islamshahr", name: "اسلامشهر", lat: 35.5522, lng: 51.2350 },
-          { id: "rey", name: "شهرری", lat: 35.5935, lng: 51.4344 },
-          { id: "damavand", name: "دماوند", lat: 35.7178, lng: 52.0650 },
-        ]
-      },
-      {
-        id: "khorasan_razavi", name: "خراسان رضوی",
-        cities: [
-          { id: "mashhad", name: "مشهد", lat: 36.2605, lng: 59.6168 },
-          { id: "neyshabur", name: "نیشابور", lat: 36.2133, lng: 58.7958 },
-          { id: "sabzevar", name: "سبزوار", lat: 36.2126, lng: 57.6819 },
-          { id: "torbat_heydariyeh", name: "تربت حیدریه", lat: 35.2740, lng: 59.2195 },
-          { id: "qouchan", name: "قوچان", lat: 37.1060, lng: 58.5095 },
-          { id: "kashmar", name: "کاشمر", lat: 35.2383, lng: 58.4656 },
-        ]
-      },
-      {
-        id: "isfahan", name: "اصفهان",
-        cities: [
-          { id: "isfahan", name: "اصفهان", lat: 32.6546, lng: 51.6680 },
-          { id: "kashan", name: "کاشان", lat: 33.9850, lng: 51.4100 },
-          { id: "khomeyni_shahr", name: "خمینی‌شهر", lat: 32.6941, lng: 51.5290 },
-          { id: "najafabad", name: "نجف‌آباد", lat: 32.6344, lng: 51.3668 },
-          { id: "shahreza", name: "شهرضا", lat: 32.0089, lng: 51.8668 },
-        ]
-      },
-      {
-        id: "fars", name: "فارس",
-        cities: [
-          { id: "shiraz", name: "شیراز", lat: 29.5918, lng: 52.5837 },
-          { id: "marvdasht", name: "مرودشت", lat: 29.8742, lng: 52.8025 },
-          { id: "jahrom", name: "جهرم", lat: 28.5000, lng: 53.5605 },
-          { id: "fasa", name: "فسا", lat: 28.9383, lng: 53.6482 },
-          { id: "kazerun", name: "کازرون", lat: 29.6195, lng: 51.6541 },
-        ]
-      },
-      {
-        id: "azar_sharghi", name: "آذربایجان شرقی",
-        cities: [
-          { id: "tabriz", name: "تبریز", lat: 38.0800, lng: 46.2919 },
-          { id: "maragheh", name: "مراغه", lat: 37.3919, lng: 46.2391 },
-          { id: "marand", name: "مرند", lat: 38.4329, lng: 45.7749 },
-          { id: "mianeh", name: "میانه", lat: 37.4210, lng: 47.7150 },
-        ]
-      },
-      {
-        id: "qom", name: "قم",
-        cities: [
-          { id: "qom", name: "قم", lat: 34.6416, lng: 50.8746 },
-        ]
-      },
-      {
-        id: "khuzestan", name: "خوزستان",
-        cities: [
-          { id: "ahvaz", name: "اهواز", lat: 31.3183, lng: 48.6706 },
-          { id: "dezful", name: "دزفول", lat: 32.3834, lng: 48.4017 },
-          { id: "abadan", name: "آبادان", lat: 30.3392, lng: 48.3043 },
-          { id: "khorramshahr", name: "خرمشهر", lat: 30.4397, lng: 48.1664 },
-        ]
-      },
-      {
-        id: "gilan", name: "گیلان",
-        cities: [
-          { id: "rasht", name: "رشت", lat: 37.2808, lng: 49.5832 },
-          { id: "anzali", name: "بندر انزلی", lat: 37.4727, lng: 49.4622 },
-          { id: "lahijan", name: "لاهیجان", lat: 37.2071, lng: 50.0034 },
-        ]
-      },
-      {
-        id: "mazandaran", name: "مازندران",
-        cities: [
-          { id: "sari", name: "ساری", lat: 36.5633, lng: 53.0601 },
-          { id: "babol", name: "بابل", lat: 36.5387, lng: 52.6765 },
-          { id: "amol", name: "آمل", lat: 36.4696, lng: 52.3507 },
-          { id: "qaemshahr", name: "قائم‌شهر", lat: 36.4631, lng: 52.8601 },
-        ]
-      },
-      {
-        id: "kerman", name: "کرمان",
-        cities: [
-          { id: "kerman", name: "کرمان", lat: 30.2839, lng: 57.0834 },
-          { id: "sirjan", name: "سیرجان", lat: 29.4514, lng: 55.6809 },
-          { id: "rafsanjan", name: "رفسنجان", lat: 30.4067, lng: 55.9939 },
-        ]
-      },
-      {
-        id: "yazd", name: "یزد",
-        cities: [
-          { id: "yazd", name: "یزد", lat: 31.8974, lng: 54.3569 },
-          { id: "meybod", name: "میبد", lat: 32.2501, lng: 54.0166 },
-          { id: "ardakan", name: "اردکان", lat: 32.3100, lng: 54.0175 },
-        ]
-      },
+      { id: "tehran", name: "تهران", cities: [
+        { id: "tehran", name: "تهران", lat: 35.6892, lng: 51.3890 },
+        { id: "karaj", name: "کرج", lat: 35.8400, lng: 50.9391 },
+        { id: "shahriar", name: "شهریار", lat: 35.6598, lng: 51.0593 },
+        { id: "varamin", name: "ورامین", lat: 35.3252, lng: 51.6472 },
+        { id: "damavand", name: "دماوند", lat: 35.7178, lng: 52.0650 }
+      ]},
+      { id: "khorasan_razavi", name: "خراسان رضوی", cities: [
+        { id: "mashhad", name: "مشهد", lat: 36.2605, lng: 59.6168 },
+        { id: "neyshabur", name: "نیشابور", lat: 36.2133, lng: 58.7958 },
+        { id: "sabzevar", name: "سبزوار", lat: 36.2126, lng: 57.6819 },
+        { id: "torbat", name: "تربت حیدریه", lat: 35.2740, lng: 59.2195 }
+      ]},
+      { id: "isfahan", name: "اصفهان", cities: [
+        { id: "isfahan", name: "اصفهان", lat: 32.6546, lng: 51.6680 },
+        { id: "kashan", name: "کاشان", lat: 33.9850, lng: 51.4100 },
+        { id: "najafabad", name: "نجف‌آباد", lat: 32.6344, lng: 51.3668 }
+      ]},
+      { id: "fars", name: "فارس", cities: [
+        { id: "shiraz", name: "شیراز", lat: 29.5918, lng: 52.5837 },
+        { id: "marvdasht", name: "مرودشت", lat: 29.8742, lng: 52.8025 },
+        { id: "jahrom", name: "جهرم", lat: 28.5000, lng: 53.5605 }
+      ]},
+      { id: "azar_sharghi", name: "آذربایجان شرقی", cities: [
+        { id: "tabriz", name: "تبریز", lat: 38.0800, lng: 46.2919 },
+        { id: "maragheh", name: "مراغه", lat: 37.3919, lng: 46.2391 }
+      ]},
+      { id: "qom", name: "قم", cities: [{ id: "qom", name: "قم", lat: 34.6416, lng: 50.8746 }] },
+      { id: "khuzestan", name: "خوزستان", cities: [
+        { id: "ahvaz", name: "اهواز", lat: 31.3183, lng: 48.6706 },
+        { id: "dezful", name: "دزفول", lat: 32.3834, lng: 48.4017 },
+        { id: "abadan", name: "آبادان", lat: 30.3392, lng: 48.3043 }
+      ]},
+      { id: "gilan", name: "گیلان", cities: [
+        { id: "rasht", name: "رشت", lat: 37.2808, lng: 49.5832 },
+        { id: "anzali", name: "بندر انزلی", lat: 37.4727, lng: 49.4622 }
+      ]},
+      { id: "mazandaran", name: "مازندران", cities: [
+        { id: "sari", name: "ساری", lat: 36.5633, lng: 53.0601 },
+        { id: "babol", name: "بابل", lat: 36.5387, lng: 52.6765 }
+      ]}
     ];
 
     const PRAYERS = [
       ["fajr", "اذان صبح"],
-      ["sunrise", "طلوع آفتاب"],
+      ["sunrise", "طلوع"],
       ["dhuhr", "اذان ظهر"],
       ["maghrib", "اذان مغرب"],
-      ["midnight", "نیمه‌شب شرعی"],
+      ["midnight", "نیمه‌شب شرعی"]
     ];
 
     const wa = window.Eitaa?.WebApp;
@@ -281,71 +308,32 @@
     const statusMsg = document.getElementById("statusMsg");
     const viewHome = document.getElementById("view-home");
     const viewSettings = document.getElementById("view-settings");
-    let currentRoute = "home";
+    let route = "home";
 
     function enterFullscreen() {
       try {
         wa?.expand?.();
-        if (typeof wa?.requestFullscreen === "function") {
-          wa.requestFullscreen();
-        }
+        if (typeof wa?.requestFullscreen === "function") wa.requestFullscreen();
       } catch {}
     }
 
-    function navigate(route) {
-      currentRoute = route;
+    function setRoute(nextRoute) {
+      route = nextRoute;
       const isHome = route === "home";
       viewHome.classList.toggle("active", isHome);
       viewSettings.classList.toggle("active", !isHome);
       if (isHome) wa?.BackButton?.hide?.();
       else wa?.BackButton?.show?.();
-      wa?.MainButton?.setText?.(isHome ? "تنظیمات یادآور ۲۱:۰۰" : "ذخیره یادآور ۲۱:۰۰");
+      wa?.MainButton?.setText?.(isHome ? "یادآور ۲۱:۰۰" : "ذخیره");
       wa?.HapticFeedback?.selectionChanged?.();
     }
 
-    function initSDK() {
-      if (!wa) return;
-      wa.ready?.();
-      enterFullscreen();
-      wa.setHeaderColor?.("secondary_bg_color");
-      wa.setBackgroundColor?.("bg_color");
-      wa.enableClosingConfirmation?.();
-      wa.BackButton?.hide?.();
-      wa.BackButton?.onClick?.(() => currentRoute !== "home" && navigate("home"));
-      wa.SettingsButton?.show?.();
-      wa.SettingsButton?.onClick?.(() => navigate("settings"));
-      wa.MainButton?.setText?.("تنظیمات یادآور ۲۱:۰۰");
-      wa.MainButton?.show?.();
-      wa.MainButton?.onClick?.(() => currentRoute === "home" ? navigate("settings") : savePreferences());
-      const u = wa.initDataUnsafe?.user;
-      if (u?.first_name) document.getElementById("userLabel").textContent = `سلام ${u.first_name}`;
+    function formatISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function populateProvinces() {
-      provinceSelect.innerHTML = PROVINCES.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
-      populateCities();
-    }
-
-    function populateCities() {
-      const prov = PROVINCES.find(p => p.id === provinceSelect.value) || PROVINCES[0];
-      citySelect.innerHTML = prov.cities.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-      render();
-    }
-
-    function getSelectedCity() {
-      const prov = PROVINCES.find(p => p.id === provinceSelect.value) || PROVINCES[0];
-      return prov.cities.find(c => c.id === citySelect.value) || prov.cities[0];
-    }
-
-    function formatISO(date) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    }
-
-    // محاسبه نجومی اوقات شرعی بر اساس معیار ایران (صبح 17.7 درجه، مغرب 4.5 درجه زیر افق)
     function calcPrayerTimes(city, dateObj) {
-      const tz = 3.5; // Asia/Tehran (+03:30)
-      const rad = Math.PI / 180;
-      const deg = 180 / Math.PI;
+      const tz = 3.5, rad = Math.PI / 180, deg = 180 / Math.PI;
       const jd = Math.floor(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()) / 86400000) + 2440587.5;
       const d = jd - 2451545.0;
       const g = (357.529 + 0.98560028 * d) * rad;
@@ -357,64 +345,74 @@
       const EqT = (q / 15) - ((RA + 24) % 24);
       const noon = 12 + tz - (city.lng / 15) - EqT;
       const lat = city.lat * rad;
-
-      const angleTime = (zenithDeg) => {
-        const cosH = (Math.cos(zenithDeg * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
-        return (Math.acos(Math.min(1, Math.max(-1, cosH))) * deg) / 15;
-      };
-
-      const fmt = (hFloat) => {
-        const mins = Math.round((((hFloat % 24) + 24) % 24) * 60);
+      const angleTime = (z) => (Math.acos(Math.min(1, Math.max(-1, (Math.cos(z * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))))) * deg) / 15;
+      const fmt = (h) => {
+        const mins = Math.round((((h % 24) + 24) % 24) * 60);
         return `${String(Math.floor(mins / 60) % 24).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
       };
-
       const fajr = noon - angleTime(90 + 17.7);
       const sunrise = noon - angleTime(90.833);
       const sunset = noon + angleTime(90.833);
       const maghrib = noon + angleTime(90 + 4.5);
       const midnight = sunset + (((fajr + 24 - sunset) % 24) / 2);
-
       return { fajr: fmt(fajr), sunrise: fmt(sunrise), dhuhr: fmt(noon), maghrib: fmt(maghrib), midnight: fmt(midnight) };
+    }
+
+    function getSelectedCity() {
+      const p = PROVINCES.find(x => x.id === provinceSelect.value) || PROVINCES[0];
+      return p.cities.find(x => x.id === citySelect.value) || p.cities[0];
+    }
+
+    function renderCities() {
+      const p = PROVINCES.find(x => x.id === provinceSelect.value) || PROVINCES[0];
+      citySelect.innerHTML = p.cities.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
     }
 
     function render() {
       const city = getSelectedCity();
-      const chosenDate = dateInput.value ? new Date(`${dateInput.value}T12:00:00`) : new Date();
-      const times = calcPrayerTimes(city, chosenDate);
-      const isToday = formatISO(chosenDate) === formatISO(new Date());
+      const chosen = dateInput.value ? new Date(`${dateInput.value}T12:00:00`) : new Date();
+      const isToday = formatISO(chosen) === formatISO(new Date());
+      const times = calcPrayerTimes(city, chosen);
 
       document.getElementById("cityBadge").textContent = city.name;
-      document.getElementById("selectedDateBadge").textContent = chosenDate.toLocaleDateString("fa-IR", { weekday: "long", month: "short", day: "numeric" });
-      document.getElementById("timesTitle").textContent = isToday ? "اوقات شرعی امروز" : `اوقات شرعی ${chosenDate.toLocaleDateString("fa-IR")}`;
+      document.getElementById("dateBadge").textContent = isToday
+        ? "امروز"
+        : chosen.toLocaleDateString("fa-IR", { month: "short", day: "numeric" });
 
       const now = new Date();
-      const curMins = now.getHours() * 60 + now.getMinutes();
+      const cur = now.getHours() * 60 + now.getMinutes();
       let nextKey = "fajr", nextLabel = "اذان صبح", diff = 0;
-
       for (const [k, label] of PRAYERS) {
         const [h, m] = times[k].split(":").map(Number);
-        if (h * 60 + m > curMins) { nextKey = k; nextLabel = label; diff = (h * 60 + m) - curMins; break; }
+        if (h * 60 + m > cur) { nextKey = k; nextLabel = label; diff = h * 60 + m - cur; break; }
       }
       if (!diff) {
         const [h, m] = times.fajr.split(":").map(Number);
-        diff = h * 60 + m + 1440 - curMins;
+        diff = h * 60 + m + 1440 - cur;
       }
 
-      document.getElementById("countdown").textContent = isToday
-        ? `تا ${nextLabel}: ${Math.floor(diff / 60)} ساعت و ${diff % 60} دقیقه`
-        : "در حال مشاهده اوقات روز انتخاب‌شده";
+      document.getElementById("countdown").innerHTML = isToday
+        ? `تا ${nextLabel}: <strong>${Math.floor(diff / 60)}س و ${diff % 60}د</strong>`
+        : "نمایش تاریخ انتخابی";
 
       document.getElementById("timesGrid").innerHTML = PRAYERS.map(([k, label]) => `
-        <div class="slot ${isToday && k === nextKey ? "next" : ""}">
-          <span>${label}</span><strong>${times[k]}</strong>
+        <div class="time-card ${isToday && k === nextKey ? "next" : ""}">
+          <span>${label}</span>
+          <strong>${times[k]}</strong>
         </div>
       `).join("");
     }
 
-    async function savePreferences() {
+    async function savePrefs() {
       const city = getSelectedCity();
-      wa?.MainButton?.showProgress?.(false);
-      statusMsg.textContent = "در حال ذخیره...";
+      const prefs = {
+        provinceId: provinceSelect.value,
+        cityId: city.id,
+        dailyReminder: reminderToggle.checked
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      statusMsg.textContent = "در حال ثبت...";
+
       try {
         const res = await fetch(`${WORKER_URL}/api/preferences`, {
           method: "POST",
@@ -423,34 +421,54 @@
             initData: wa?.initData || "",
             initDataUnsafe: wa?.initDataUnsafe || null,
             city: { id: city.id, name: city.name, lat: city.lat, lng: city.lng },
-            dailyReminder: reminderToggle.checked,
-          }),
+            dailyReminder: reminderToggle.checked
+          })
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || "خطا در ذخیره");
-
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) throw new Error(data.error || "خطا در ارتباط با سرور");
+        statusMsg.textContent = "تنظیمات ذخیره شد.";
         wa?.HapticFeedback?.notificationOccurred?.("success");
-        statusMsg.textContent = "ذخیره شد؛ هر شب ساعت ۲۱:۰۰ یادآور ارسال می‌شود.";
-        wa?.showPopup?.({ title: "ثبت شد", message: "شهر و یادآور ۲۱:۰۰ ذخیره شد.", buttons: [{ type: "ok" }] });
       } catch (e) {
-        wa?.HapticFeedback?.notificationOccurred?.("error");
-        statusMsg.textContent = e.message;
-      } finally {
-        wa?.MainButton?.hideProgress?.();
+        statusMsg.textContent = `ذخیره محلی شد؛ سرور: ${e.message}`;
+        wa?.HapticFeedback?.notificationOccurred?.("warning");
       }
     }
 
-    dateInput.value = formatISO(new Date());
-    populateProvinces();
-    initSDK();
+    function loadLocal() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!raw) return;
+        if (PROVINCES.some(p => p.id === raw.provinceId)) {
+          provinceSelect.value = raw.provinceId;
+          renderCities();
+          const p = PROVINCES.find(x => x.id === raw.provinceId);
+          if (p?.cities.some(c => c.id === raw.cityId)) citySelect.value = raw.cityId;
+        }
+        if (typeof raw.dailyReminder === "boolean") reminderToggle.checked = raw.dailyReminder;
+      } catch {}
+    }
 
-    provinceSelect.onchange = populateCities;
+    provinceSelect.innerHTML = PROVINCES.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    renderCities();
+    dateInput.value = formatISO(new Date());
+    loadLocal();
+    render();
+
+    wa?.ready?.();
+    enterFullscreen();
+    wa?.BackButton?.hide?.();
+    wa?.BackButton?.onClick?.(() => route !== "home" && setRoute("home"));
+    wa?.MainButton?.setText?.("یادآور ۲۱:۰۰");
+    wa?.MainButton?.show?.();
+    wa?.MainButton?.onClick?.(() => route === "home" ? setRoute("settings") : savePrefs());
+
+    provinceSelect.onchange = () => { renderCities(); render(); };
     citySelect.onchange = render;
     dateInput.onchange = render;
     document.getElementById("btnToday").onclick = () => { dateInput.value = formatISO(new Date()); render(); };
     document.getElementById("btnTomorrow").onclick = () => { const d = new Date(); d.setDate(d.getDate() + 1); dateInput.value = formatISO(d); render(); };
-    document.getElementById("btnSettings").onclick = () => navigate("settings");
-    document.getElementById("saveBtn").onclick = savePreferences;
+    document.getElementById("btnSettings").onclick = () => setRoute("settings");
+    document.getElementById("saveBtn").onclick = savePrefs;
     document.getElementById("fullscreenBtn").onclick = enterFullscreen;
 
     setInterval(() => {
